@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HealthyLife — como você está hoje?</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7a1220">
-  
 <style>
   :root{--fundo:#8fa3ad;--cartao:#f7f3ee;--botao:#fff;--resultado:#efe4e1;--vermelho:#7a1220;--texto:#2e2a28;--suave:#6b625c}
   body.escuro{--fundo:#17242c;--cartao:#243640;--botao:#2e4654;--resultado:#3a2630;--vermelho:#e58a96;--texto:#f7f3ee;--suave:#c9d4da}
   *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--fundo);font-family:system-ui,sans-serif;color:var(--texto);padding:20px}
   main{background:var(--cartao);max-width:430px;width:100%;border-radius:28px;padding:32px 26px;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.18)}
-  .logo{font-size:52px;line-height:1} h1{margin:8px 0 4px;font-size:30px} p{color:var(--suave);line-height:1.5}
+  .logo{width:96px;height:96px;object-fit:cover;border-radius:24px;display:block;margin:0 auto} h1{margin:8px 0 4px;font-size:30px} p{color:var(--suave);line-height:1.5}
   .rostos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}
   button{border:2px solid transparent;background:var(--botao);color:var(--texto);border-radius:20px;padding:20px 10px;font-size:17px;cursor:pointer}
   #tema{padding:9px 14px;border-radius:999px;font-size:14px;margin-bottom:14px}
@@ -25,17 +24,17 @@
   .item{display:flex;align-items:center;gap:8px}.item label{flex:1}.remover{padding:4px 10px;border-radius:999px;font-size:13px}
   .adicionar{display:flex;gap:8px;margin-top:12px}.adicionar input{flex:1;min-width:0;padding:11px 12px;border-radius:14px;border:2px solid var(--fundo);background:var(--cartao);color:var(--texto);font-size:15px}
   .adicionar button{padding:11px 14px;border-radius:14px;font-size:15px}
-    .agua{background:var(--botao);border-radius:18px;padding:16px 18px;margin-top:14px}
+  .agua{background:var(--botao);border-radius:18px;padding:16px 18px;margin-top:14px}
   .agua h2{font-size:19px;margin:0 0 6px}.copos{font-size:26px;letter-spacing:4px;margin:10px 0}
   .agua button{padding:10px 16px;border-radius:999px;font-size:15px;margin:0 4px}
-  
+  .historico{background:var(--botao);border-radius:18px;padding:16px 18px;margin-top:14px;text-align:left}
+  .historico h2{font-size:19px;margin:0 0 8px}.historico li{padding:4px 0}
 </style>
 </head>
 <body>
 <main>
   <button id="tema" type="button" aria-pressed="false">🌙 Modo escuro</button>
-  <img class="logo" src="icon-512.png" alt="Logo do HealthyLife">
-  
+  <img class="logo" src="IMG-20261227-WA1139.jpg" alt="Logo do HealthyLife">
   <h1>HealthyLife</h1>
   <p>Como você está hoje, de verdade?<br>Sem pressa e sem culpa.</p>
   <div class="rostos">
@@ -62,16 +61,18 @@
       <button id="adicionar-item" type="button">Adicionar</button>
     </div>
   </section>
-    <section class="agua" aria-label="Contador de água">
+  <section class="agua" aria-label="Contador de água">
     <h2>💧 Água de hoje</h2>
     <p id="agua-texto">0 de 8 copos</p>
     <div class="copos" id="copos" aria-hidden="true"></div>
     <button id="menos-agua" type="button">− Tirar</button>
     <button id="mais-agua" type="button">+ Bebi um copo</button>
-    </section>
-  
-  <p><small> Feito pra cuidar de você, no seu ritmo.
-</small></p>
+  </section>
+  <section class="historico" aria-label="Histórico de como você se sentiu">
+    <h2>📅 Como você se sentiu</h2>
+    <ul id="historico-lista"></ul>
+  </section>
+  <p><small>Feito pra cuidar de você, no seu ritmo.</small></p>
 </main>
 <script>
   const tema = document.querySelector('#tema');
@@ -138,6 +139,7 @@
     niveisDor.classList.remove('aberta');
     mostrar('Que bom. Hoje segue a rotina normal: treino, água e comidinha boa, no seu ritmo. 💖');
     mostrarRotina('normal');
+    registrarHistorico('🙂 Estou bem');
   });
   document.querySelector('#mal').addEventListener('click', () => {
     resultado.classList.remove('aberto');
@@ -150,9 +152,29 @@
   });
   document.addEventListener('click', (evento) => {
     const botao = evento.target.closest('button[data-msg]');
-    if (botao){ mostrar(botao.dataset.msg); mostrarRotina(botao.dataset.rotina); }
+    if (botao){ mostrar(botao.dataset.msg); mostrarRotina(botao.dataset.rotina); registrarHistorico(botao.textContent.trim()); }
   });
-    const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = new Date().toISOString().slice(0, 10);
+  function mostrarHistorico(){
+    let lista = [];
+    try { lista = JSON.parse(localStorage.getItem('healthylife-historico') || '[]'); } catch {}
+    const ul = document.querySelector('#historico-lista');
+    ul.replaceChildren(...lista.slice(-7).reverse().map(item => {
+      const li = document.createElement('li');
+      li.textContent = item.dia.split('-').reverse().join('/') + ' — ' + item.sentimento;
+      return li;
+    }));
+    if (!lista.length) ul.innerHTML = '<li>Seu histórico aparece aqui.</li>';
+  }
+  function registrarHistorico(sentimento){
+    let lista = [];
+    try { lista = JSON.parse(localStorage.getItem('healthylife-historico') || '[]'); } catch {}
+    lista = lista.filter(item => item.dia !== hoje);
+    lista.push({dia: hoje, sentimento});
+    localStorage.setItem('healthylife-historico', JSON.stringify(lista));
+    mostrarHistorico();
+  }
+  mostrarHistorico();
   let agua = 0;
   try {
     const salvo = JSON.parse(localStorage.getItem('healthylife-agua') || '{}');
@@ -166,7 +188,6 @@
   document.querySelector('#mais-agua').addEventListener('click', () => { if (agua < 8) agua++; mostrarAgua(); });
   document.querySelector('#menos-agua').addEventListener('click', () => { if (agua > 0) agua--; mostrarAgua(); });
   mostrarAgua();
-
   try {
     const salva = JSON.parse(localStorage.getItem('healthylife-rotina') || '[]');
     if (salva.length){
@@ -175,11 +196,10 @@
     }
   } catch {}
 </script>
-  <script>
+<script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./service-worker.js');
   }
-  </script>
-  
+</script>
 </body>
 </html>
