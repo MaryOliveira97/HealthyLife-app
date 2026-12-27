@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealthyLife — como você está hoje?</title>
+<style>
+  :root{--fundo:#8fa3ad;--cartao:#f7f3ee;--botao:#fff;--resultado:#efe4e1;--vermelho:#7a1220;--texto:#2e2a28;--suave:#6b625c}
+  body.escuro{--fundo:#17242c;--cartao:#243640;--botao:#2e4654;--resultado:#3a2630;--vermelho:#e58a96;--texto:#f7f3ee;--suave:#c9d4da}
+  *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--fundo);font-family:system-ui,sans-serif;color:var(--texto);padding:20px}
+  main{background:var(--cartao);max-width:430px;width:100%;border-radius:28px;padding:32px 26px;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.18)}
+  .logo{font-size:52px;line-height:1} h1{margin:8px 0 4px;font-size:30px} p{color:var(--suave);line-height:1.5}
+  .rostos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}
+  button{border:2px solid transparent;background:var(--botao);color:var(--texto);border-radius:20px;padding:20px 10px;font-size:17px;cursor:pointer}
+  #tema{padding:9px 14px;border-radius:999px;font-size:14px;margin-bottom:14px}
+  button span{display:block;font-size:46px;margin-bottom:8px} button:hover,button:focus{border-color:var(--vermelho)}
+  .opcoes{display:none;text-align:left;gap:10px;margin-top:18px}.opcoes.aberta{display:grid}
+  .opcoes button{padding:14px 16px;text-align:left}.resultado{display:none;background:var(--resultado);border-radius:18px;padding:16px;margin-top:18px;line-height:1.5}
+  .resultado.aberto{display:block} small{color:var(--suave)}
+  .rotina{display:none;text-align:left;background:var(--botao);border-radius:18px;padding:16px 18px;margin-top:14px}
+  .rotina.aberta{display:block}.rotina h2{font-size:19px;margin:0 0 10px}.rotina label{display:block;padding:7px 0;line-height:1.4}
+  .item{display:flex;align-items:center;gap:8px}.item label{flex:1}.remover{padding:4px 10px;border-radius:999px;font-size:13px}
+  .adicionar{display:flex;gap:8px;margin-top:12px}.adicionar input{flex:1;min-width:0;padding:11px 12px;border-radius:14px;border:2px solid var(--fundo);background:var(--cartao);color:var(--texto);font-size:15px}
+  .adicionar button{padding:11px 14px;border-radius:14px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <button id="tema" type="button" aria-pressed="false">🌙 Modo escuro</button>
+  <div class="logo" aria-hidden="true">🍁</div>
+  <h1>HealthyLife</h1>
+  <p>Como você está hoje, de verdade?<br>Sem pressa e sem culpa.</p>
+  <div class="rostos">
+    <button id="bem" type="button"><span>🙂</span>Estou bem</button>
+    <button id="mal" type="button"><span>🙁</span>Não estou bem</button>
+  </div>
+  <div class="opcoes" id="opcoes" aria-label="O que está pesando hoje?">
+    <button type="button" data-msg="Hoje a rotina fica mais leve: uma coisa de cada vez, água, uma comidinha gostosa e carinho também conta como tarefa." data-rotina="tristeza">😔 Tristeza</button>
+    <button type="button" id="dor">🤕 Dor</button>
+    <button type="button" data-msg="Hoje é dia de autocuidado: skin care, cuidar do cabelo, uma vitamina, água e uma comidinha que ajude o humor. Nada de se comparar." data-rotina="autoestima">🪞 Baixa autoestima</button>
+    <button type="button" data-msg="Lembrando que se você não dormiu bem a noite, não é recomendado praticar exercícios físicos, pois este é um momento em que o seu corpo pede descanso" data-rotina="sonolento">😴 Sonolento</button>
+  </div>
+  <div class="opcoes" id="niveis-dor" aria-label="Qual é o nível da dor?">
+    <button type="button" data-msg="Dor leve: hoje o treino pode ser leve, sem forçar. Se piorar, para e descansa." data-rotina="dor-leve">Dor leve</button>
+    <button type="button" data-msg="Dor moderada: hoje só treino bem leve, ou descanso. Seu corpo manda no ritmo." data-rotina="dor-moderada">Dor moderada</button>
+    <button type="button" data-msg="Dor intensa: hoje a recomendação é descansar. Treino e estudo esperam." data-rotina="dor-intensa">Dor intensa</button>
+  </div>
+  <div class="resultado" id="resultado" role="status"></div>
+  <section class="rotina" id="rotina" aria-label="Rotina de hoje">
+    <h2 id="rotina-titulo">Sua rotina de hoje</h2>
+    <div id="rotina-itens"></div>
+    <div class="adicionar">
+      <input id="novo-item" type="text" placeholder="Ex.: pintura, leitura, dança...">
+      <button id="adicionar-item" type="button">Adicionar</button>
+    </div>
+  </section>
+  <p><small>Primeira telinha do HealthyLife, do jeitinho que a Mary desenhou.</small></p>
+</main>
+<script>
+  const tema = document.querySelector('#tema');
+  tema.addEventListener('click', () => {
+    const escuro = document.body.classList.toggle('escuro');
+    tema.textContent = escuro ? '☀️ Modo claro' : '🌙 Modo escuro';
+    tema.setAttribute('aria-pressed', escuro);
+  });
+  const opcoes = document.querySelector('#opcoes');
+  const niveisDor = document.querySelector('#niveis-dor');
+  const resultado = document.querySelector('#resultado');
+  function mostrar(texto){ resultado.textContent = texto; resultado.classList.add('aberto'); }
+  const rotinas = {
+    normal:['💪 Treino do dia','💧 Beber água ao longo do dia','🍽️ Refeições boas, sem pular','🎯 Um bloco de foco, no seu ritmo'],
+    tristeza:['💧 Um copo de água agora','🍽️ Uma comidinha gostosa e fácil','🚶‍♀️ Movimento leve, só se der vontade','💖 Uma coisinha que te faz bem'],
+    'dor-leve':['💪 Treino leve, sem forçar','💧 Água ao longo do dia','🍽️ Comida boa pra recuperar','🛋️ Pausas sem culpa'],
+    'dor-moderada':['🧘 Alongamento bem leve, ou descanso','💧 Água pertinho de você','🍽️ Refeição fácil e gostosa','🛋️ Descanso vem primeiro'],
+    'dor-intensa':['🛋️ Descansar de verdade','💧 Água ao longo do dia','🍽️ Comer sem complicar','💖 Hoje só o essencial'],
+    autoestima:['🧴 Skin care com calma','💇‍♀️ Cuidar do cabelo','🥤 Uma vitamina gostosa','💧 Água e uma comidinha que ajude o humor'],
+    sonolento:['😴 Descansar ou tirar um cochilo','💧 Água ao acordar','🍽️ Comida leve e fácil','🛋️ Nada de treino forçado hoje']
+  };
+  function salvarRotina(){
+    const itens = [...document.querySelectorAll('#rotina-itens .item')].map(linha => ({
+      texto: linha.querySelector('label').textContent.trim(),
+      feito: linha.querySelector('input').checked
+    }));
+    localStorage.setItem('healthylife-rotina', JSON.stringify(itens));
+  }
+  function criarItem(texto, feito = false){
+    const linha = document.createElement('div');
+    linha.className = 'item';
+    const rotulo = document.createElement('label');
+    const caixa = document.createElement('input');
+    caixa.type = 'checkbox';
+    caixa.checked = feito;
+    caixa.addEventListener('change', salvarRotina);
+    rotulo.append(caixa, ' ' + texto);
+    const remover = document.createElement('button');
+    remover.type = 'button';
+    remover.className = 'remover';
+    remover.textContent = 'Remover';
+    remover.addEventListener('click', () => { linha.remove(); salvarRotina(); });
+    linha.append(rotulo, remover);
+    return linha;
+  }
+  function mostrarRotina(chave){
+    const itens = rotinas[chave] || rotinas.normal;
+    const lista = document.querySelector('#rotina-itens');
+    lista.replaceChildren(...itens.map(item => criarItem(item)));
+    document.querySelector('#rotina').classList.add('aberta');
+    salvarRotina();
+  }
+  document.querySelector('#adicionar-item').addEventListener('click', () => {
+    const campo = document.querySelector('#novo-item');
+    const texto = campo.value.trim();
+    if (!texto) return;
+    document.querySelector('#rotina-itens').append(criarItem(texto));
+    salvarRotina();
+    campo.value = '';
+    campo.focus();
+  });
+  document.querySelector('#bem').addEventListener('click', () => {
+    opcoes.classList.remove('aberta');
+    niveisDor.classList.remove('aberta');
+    mostrar('Que bom. Hoje segue a rotina normal: treino, água e comidinha boa, no seu ritmo. 💖');
+    mostrarRotina('normal');
+  });
+  document.querySelector('#mal').addEventListener('click', () => {
+    resultado.classList.remove('aberto');
+    niveisDor.classList.remove('aberta');
+    opcoes.classList.add('aberta');
+  });
+  document.querySelector('#dor').addEventListener('click', () => {
+    resultado.classList.remove('aberto');
+    niveisDor.classList.add('aberta');
+  });
+  document.addEventListener('click', (evento) => {
+    const botao = evento.target.closest('button[data-msg]');
+    if (botao){ mostrar(botao.dataset.msg); mostrarRotina(botao.dataset.rotina); }
+  });
+  try {
+    const salva = JSON.parse(localStorage.getItem('healthylife-rotina') || '[]');
+    if (salva.length){
+      document.querySelector('#rotina-itens').replaceChildren(...salva.map(item => criarItem(item.texto, item.feito)));
+      document.querySelector('#rotina').classList.add('aberta');
+    }
+  } catch {}
+</script>
+</body>
+</html>
