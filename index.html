@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HealthyLife — como você está hoje?</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7a1220">
+  
 <style>
   :root{--fundo:#8fa3ad;--cartao:#f7f3ee;--botao:#fff;--resultado:#efe4e1;--vermelho:#7a1220;--texto:#2e2a28;--suave:#6b625c}
   body.escuro{--fundo:#17242c;--cartao:#243640;--botao:#2e4654;--resultado:#3a2630;--vermelho:#e58a96;--texto:#f7f3ee;--suave:#c9d4da}
@@ -143,5 +146,11 @@
     }
   } catch {}
 </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js');
+  }
+  </script>
+  
 </body>
 </html>
