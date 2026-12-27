@@ -61,6 +61,14 @@
       <button id="adicionar-item" type="button">Adicionar</button>
     </div>
   </section>
+    <section class="agua" aria-label="Contador de água">
+    <h2>💧 Água de hoje</h2>
+    <p id="agua-texto">0 de 8 copos</p>
+    <div class="copos" id="copos" aria-hidden="true"></div>
+    <button id="menos-agua" type="button">− Tirar</button>
+    <button id="mais-agua" type="button">+ Bebi um copo</button>
+    </section>
+  
   <p><small>Primeira telinha do HealthyLife, do jeitinho que a Mary desenhou.</small></p>
 </main>
 <script>
@@ -142,6 +150,21 @@
     const botao = evento.target.closest('button[data-msg]');
     if (botao){ mostrar(botao.dataset.msg); mostrarRotina(botao.dataset.rotina); }
   });
+    const hoje = new Date().toISOString().slice(0, 10);
+  let agua = 0;
+  try {
+    const salvo = JSON.parse(localStorage.getItem('healthylife-agua') || '{}');
+    if (salvo.dia === hoje) agua = salvo.copos || 0;
+  } catch {}
+  function mostrarAgua(){
+    document.querySelector('#agua-texto').textContent = agua + ' de 8 copos';
+    document.querySelector('#copos').textContent = '💧'.repeat(agua) + '○'.repeat(8 - agua);
+    localStorage.setItem('healthylife-agua', JSON.stringify({dia: hoje, copos: agua}));
+  }
+  document.querySelector('#mais-agua').addEventListener('click', () => { if (agua < 8) agua++; mostrarAgua(); });
+  document.querySelector('#menos-agua').addEventListener('click', () => { if (agua > 0) agua--; mostrarAgua(); });
+  mostrarAgua();
+
   try {
     const salva = JSON.parse(localStorage.getItem('healthylife-rotina') || '[]');
     if (salva.length){
