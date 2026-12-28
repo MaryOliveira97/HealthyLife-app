@@ -225,5 +225,15 @@ document.getElementById('frase-autoestima').textContent=frases[Math.floor(Math.r
     navigator.serviceWorker.register('./service-worker.js');
   }
 </script>
+ 
+  <script>
+const t2={quad:'🦵 Agachamento livre 4x10<br>🦵 Leg press 4x12<br>🦵 Agachamento sumô 4x12<br>🦵 Cadeira extensora 3x15<br>🦵 Passada 3x10 cada perna<br>🦵 Panturrilha em pé 4x15',gluteo:'🍑 Elevação pélvica 4x12<br>🍑 Agachamento sumô 4x10<br>🍑 Stiff 4x10<br>🍑 Mesa flexora 3x12<br>🍑 Glúteo na polia 3x15<br>🍑 Abdução na máquina 3x15',braco:'💪 Rosca direta 3x12<br>💪 Rosca martelo 3x12<br>💪 Tríceps na polia 3x12<br>💪 Tríceps testa 3x10<br>💪 Elevação lateral 3x15<br>💪 Desenvolvimento 3x10',costas:'🏋️ Puxada frontal 4x12<br>🏋️ Remada baixa 4x12<br>🏋️ Remada curvada 3x10<br>🏋️ Puxada fechada 3x12<br>🏋️ Pulldown 3x12<br>🏋️ Hiperextensão 3x15'};
+Object.assign(treinos,t2);
+const foto=document.createElement('img');
+foto.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800';
+foto.style.cssText='width:100%;border-radius:16px;margin:10px 0';
+document.getElementById('refeicoes').prepend(foto);
+</script>
+  
 </body>
 </html>
