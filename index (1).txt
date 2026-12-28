@@ -1,0 +1,34 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HealthyLife</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7a1220">
+<style>body{margin:0;font-family:system-ui;background:#8fa3ad;color:#2e2a28;padding:16px}main{max-width:480px;margin:auto;background:#f7f3ee;border-radius:28px;padding:24px;text-align:center}
+button{border:0;background:#fff;border-radius:16px;padding:14px 16px;font-size:16px;margin:4px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0}
+section{display:none;text-align:left}section.ativa{display:block}
+img{width:100%;border-radius:16px;margin:8px 0}input{width:100%;padding:14px;margin:6px 0;border-radius:12px;font-size:17px;box-sizing:border-box}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;line-height:1.7}</style></head><body><main>
+<img src="icon-512.png" style="width:96px;height:96px;object-fit:cover;border-radius:24px">
+<h1>HealthyLife</h1><p>Como você está hoje, de verdade?<br>Sem pressa e sem culpa.</p>
+<nav><button onclick="aba('inicio')">🏠 Início</button><button onclick="aba('treino')">🏋️ Treino</button><button onclick="aba('comida')">🥗 Alimentação</button><button onclick="aba('auto')">💖 Autoestima</button></nav>
+<section id="inicio" class="ativa"><div class="card"><button onclick="msg('Que bom! Hoje segue a rotina normal 💖')">🙂 Estou bem</button><button onclick="msg('Hoje fica mais leve: água, comidinha gostosa e carinho 💙')">🙁 Não estou bem</button><p id="msg"></p></div>
+<div class="card"><h2>💧 Água de hoje</h2><p id="agua">0 de 8 copos</p><button onclick="agua(1)">+ Bebi um copo</button><button onclick="agua(-1)">− Tirar</button></div></section>
+<section id="treino"><h2>🏋️ Treino</h2><p>Escolha o que vai treinar:</p>
+<button onclick="treino('quad')">Quadríceps</button><button onclick="treino('gluteo')">Glúteo e posterior</button><button onclick="treino('braco')">Braço</button><button onclick="treino('costas')">Costas</button><button onclick="treino('cardio')">Cardio</button><button onclick="treino('descanso')">Descanso</button>
+<div id="treino-r" class="card"></div></section>
+<section id="comida"><h2>🥗 Alimentação</h2>
+<input id="peso" type="number" placeholder="Seu peso (kg)"><input id="altura" type="number" step="0.01" placeholder="Sua altura (ex.: 1.63)">
+<button onclick="imc()">Calcular IMC</button><p id="imc-r"></p><div id="refeicoes"></div></section>
+<section id="auto"><h2>💖 Autoestima</h2><div class="card"><p id="frase"></p><p>🧴 Skincare com calma<br>💇‍♀️ Cuidar do cabelo<br>💆‍♀️ Massagem nos ombros e no pescoço<br>🎵 Ouvir sua música favorita<br>👗 Vestir uma roupa que você ama<br>📸 Tirar uma foto bonita só pra você</p></div></section>
+</main><script>
+function aba(k){document.querySelectorAll('section').forEach(s=>s.classList.remove('ativa'));document.getElementById(k).classList.add('ativa')}
+function msg(t){document.getElementById('msg').textContent=t}
+let copos=0;function agua(d){copos=Math.max(0,Math.min(8,copos+d));document.getElementById('agua').textContent=copos+' de 8 copos'}
+const fotoEx='https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800';
+const treinos={quad:'🦵 Agachamento livre 4x10<br>🦵 Leg press 4x12<br>🦵 Agachamento sumô 4x12<br>🦵 Cadeira extensora 3x15<br>🦵 Passada 3x10 cada perna<br>🦵 Panturrilha em pé 4x15',gluteo:'🍑 Elevação pélvica 4x12<br>🍑 Agachamento sumô 4x10<br>🍑 Stiff 4x10<br>🍑 Mesa flexora 3x12<br>🍑 Glúteo na polia 3x15<br>🍑 Abdução na máquina 3x15',braco:'💪 Rosca direta 3x12<br>💪 Rosca martelo 3x12<br>💪 Tríceps na polia 3x12<br>💪 Tríceps testa 3x10<br>💪 Elevação lateral 3x15<br>💪 Desenvolvimento 3x10',costas:'🏋️ Puxada frontal 4x12<br>🏋️ Remada baixa 4x12<br>🏋️ Remada curvada 3x10<br>🏋️ Puxada fechada 3x12<br>🏋️ Pulldown 3x12<br>🏋️ Hiperextensão 3x15',cardio:'🚶‍♀️ 30 min de caminhada rápida ou bike',descanso:'🌙 Hoje é descanso. Seu corpo cresce descansando também.'};
+function treino(k){document.getElementById('treino-r').innerHTML='<img src="'+fotoEx+'">'+treinos[k]}
+function imc(){const p=parseFloat(peso.value),a=parseFloat(altura.value);if(p&&a)document.getElementById('imc-r').textContent='Seu IMC é '+(p/(a*a)).toFixed(1)}
+const pratos=[['☕ Café com ovos','https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800'],['🍝 Macarrão com frango','https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800'],['🥗 Almoço colorido','https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'],['🍌 Vitamina de banana','https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=800']];
+document.getElementById('refeicoes').innerHTML='<h3>Sugestões de hoje</h3>'+pratos.map(p=>'<div class="card"><b>'+p[0]+'</b><img src="'+p[1]+'"></div>').join('');
+const frases=['Você é mais forte do que imagina 💖','Seu corpo merece carinho, não comparação 🌷','Um dia de cada vez, você está florescendo ✨'];
+document.getElementById('frase').textContent=frases[Math.floor(Math.random()*frases.length)];
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js');
+</script></body></html>
