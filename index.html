@@ -37,4 +37,14 @@ function fotoExercicio(b){const i=document.createElement('img');i.src=fotoEx;b.a
 const dia=new Date().getDate()%pratos.length;
 document.getElementById('refeicoes').innerHTML='<h3>Sugestões de hoje</h3>'+[pratos[dia],pratos[(dia+1)%pratos.length]].map(p=>'<div class="card"><b>'+p[0]+'</b><img src="'+p[1]+'"></div>').join('');
 </script>
+  <script>
+const dias=[
+[['☕ Café da manhã','Ovo com torradas','https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800'],['🍽️ Almoço','Arroz, frango e legumes','https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'],['🍌 Lanche','Banana com aveia','https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=800'],['🌙 Jantar','Cuscuz com ovo','https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800']],
+[['☕ Café da manhã','Tapioca com queijo','https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=800'],['🍽️ Almoço','Macarrão com frango','https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800'],['🍎 Lanche','Maçã com castanhas','https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=800'],['🌙 Jantar','Sopa de legumes','https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800']],
+[['☕ Café da manhã','Iogurte com granola','https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800'],['🍽️ Almoço','Arroz, carne moída e cenoura','https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'],['🥤 Lanche','Vitamina de banana','https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=800'],['🌙 Jantar','Omelete com salada','https://images.unsplash.com/photo-1510693206972-df098062cb71?w=800']]
+];
+const hoje=dias[new Date().getDate()%dias.length];
+document.getElementById('refeicoes').innerHTML='<h3>Cardápio de hoje</h3>'+hoje.map(p=>'<div class="card"><b>'+p[0]+'</b><br>'+p[1]+'<img src="'+p[2]+'"></div>').join('');
+</script>
+
 </body></html>
